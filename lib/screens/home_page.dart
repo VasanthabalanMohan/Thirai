@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import '../services/api_services.dart';
 import '../services/firestore_service.dart';
 import '../models/movie_model.dart';
@@ -19,7 +18,6 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final _api = ApiService();
   final _firestore = FirestoreService();
-  final _uid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +93,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(height: 24),
 
                 // ── Recent Reviews Feed ──────────────────────────────────
-                _SectionHeader(title: 'RECENT REVIEWS', onSeeAll: null),
+                const _SectionHeader(title: 'RECENT REVIEWS', onSeeAll: null),
                 _ReviewsFeed(firestoreService: _firestore),
                 const SizedBox(height: 32),
               ],
@@ -157,7 +155,7 @@ class _HeroBanner extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      const Color(0xFF14181C).withOpacity(0.95),
+                      const Color(0xFF14181C).withValues(alpha: 0.95),
                     ],
                   ),
                 ),
@@ -428,14 +426,12 @@ class _ReviewCard extends StatelessWidget {
   }
 }
 
+
 // ─── Category Page (used by "See all") ────────────────────────────────────────
 class _CategoryPage extends StatelessWidget {
   final String title;
   final String? sortBy;
-  final int? genreId;
-  final String? year;
-  const _CategoryPage(
-      {required this.title, this.sortBy, this.genreId, this.year});
+  const _CategoryPage({required this.title, this.sortBy});
 
   @override
   Widget build(BuildContext context) {
@@ -445,8 +441,7 @@ class _CategoryPage extends StatelessWidget {
         title: Text(title, style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
       ),
       body: FutureBuilder<List<Movie>>(
-        future: ApiService().fetchTamilMovies(
-            sortBy: sortBy, genreId: genreId, year: year),
+        future: ApiService().fetchTamilMovies(sortBy: sortBy),
         builder: (context, snap) {
           if (!snap.hasData) {
             return const Center(

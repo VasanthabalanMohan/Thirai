@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../models/movie_model.dart';
 
@@ -32,25 +33,23 @@ class ApiService {
         return (data['results'] as List).map((m) => Movie.fromJson(m)).toList();
       }
     } catch (e) {
-      print("API Error (fetchTamilMovies): $e");
+      debugPrint("API Error (fetchTamilMovies): $e");
     }
     return [];
   }
 
-  // ─── 2. Trending Tamil Movies (week) ────────────────────────────────────────
+  // ─── 2. Trending Tamil Movies ────────────────────────────────────────────────
   Future<List<Movie>> fetchTrendingTamil() async {
     try {
-      final response = await http.get(
-        Uri.parse(
-            '$baseUrl/discover/movie?api_key=$apiKey&with_original_language=$tamilLang&sort_by=popularity.desc&region=IN'),
-      );
+      final response = await http.get(Uri.parse(
+          '$baseUrl/discover/movie?api_key=$apiKey&with_original_language=$tamilLang&sort_by=popularity.desc&region=IN'));
       if (response.statusCode == 200) {
         return (json.decode(response.body)['results'] as List)
             .map((m) => Movie.fromJson(m))
             .toList();
       }
     } catch (e) {
-      print("API Error (fetchTrendingTamil): $e");
+      debugPrint("API Error (fetchTrendingTamil): $e");
     }
     return [];
   }
@@ -58,60 +57,53 @@ class ApiService {
   // ─── 3. Top Rated Tamil Movies ───────────────────────────────────────────────
   Future<List<Movie>> fetchTopRatedTamil({int page = 1}) async {
     try {
-      final response = await http.get(
-        Uri.parse(
-            '$baseUrl/discover/movie?api_key=$apiKey&with_original_language=$tamilLang&sort_by=vote_average.desc&vote_count.gte=200&page=$page'),
-      );
+      final response = await http.get(Uri.parse(
+          '$baseUrl/discover/movie?api_key=$apiKey&with_original_language=$tamilLang&sort_by=vote_average.desc&vote_count.gte=200&page=$page'));
       if (response.statusCode == 200) {
         return (json.decode(response.body)['results'] as List)
             .map((m) => Movie.fromJson(m))
             .toList();
       }
     } catch (e) {
-      print("API Error (fetchTopRatedTamil): $e");
+      debugPrint("API Error (fetchTopRatedTamil): $e");
     }
     return [];
   }
 
-  // ─── 4. New Releases (current year Tamil) ────────────────────────────────────
+  // ─── 4. New Releases ─────────────────────────────────────────────────────────
   Future<List<Movie>> fetchNewReleases() async {
     final year = DateTime.now().year.toString();
-    return fetchTamilMovies(
-        sortBy: 'release_date.desc', year: year);
+    return fetchTamilMovies(sortBy: 'release_date.desc', year: year);
   }
 
   // ─── 5. Search Tamil Movies ──────────────────────────────────────────────────
   Future<List<Movie>> searchMovies(String query) async {
     try {
-      final response = await http.get(
-        Uri.parse(
-          '$baseUrl/search/movie?api_key=$apiKey&query=${Uri.encodeComponent(query)}&with_original_language=$tamilLang',
-        ),
-      );
+      final response = await http.get(Uri.parse(
+        '$baseUrl/search/movie?api_key=$apiKey&query=${Uri.encodeComponent(query)}&with_original_language=$tamilLang',
+      ));
       if (response.statusCode == 200) {
         return (json.decode(response.body)['results'] as List)
             .map((m) => Movie.fromJson(m))
             .toList();
       }
     } catch (e) {
-      print("API Error (searchMovies): $e");
+      debugPrint("API Error (searchMovies): $e");
     }
     return [];
   }
 
   Future<List<Movie>> searchTamilMovies(String query) => searchMovies(query);
 
-  // ─── 6. Movie Details (credits + videos + reviews) ───────────────────────────
+  // ─── 6. Movie Details ────────────────────────────────────────────────────────
   Future<Map<String, dynamic>> fetchMovieDetails(int movieId) async {
     try {
-      final response = await http.get(
-        Uri.parse(
-          '$baseUrl/movie/$movieId?api_key=$apiKey&append_to_response=credits,reviews,videos',
-        ),
-      );
+      final response = await http.get(Uri.parse(
+        '$baseUrl/movie/$movieId?api_key=$apiKey&append_to_response=credits,reviews,videos',
+      ));
       if (response.statusCode == 200) return json.decode(response.body);
     } catch (e) {
-      print("API Error (fetchMovieDetails): $e");
+      debugPrint("API Error (fetchMovieDetails): $e");
     }
     return {};
   }
@@ -119,9 +111,8 @@ class ApiService {
   // ─── 7. Movies by Person ─────────────────────────────────────────────────────
   Future<List<Movie>> fetchMoviesByPerson(int personId) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/person/$personId/movie_credits?api_key=$apiKey'),
-      );
+      final response = await http.get(Uri.parse(
+          '$baseUrl/person/$personId/movie_credits?api_key=$apiKey'));
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final combined = [
@@ -131,44 +122,39 @@ class ApiService {
         return combined.map((m) => Movie.fromJson(m)).toList();
       }
     } catch (e) {
-      print("API Error (fetchMoviesByPerson): $e");
+      debugPrint("API Error (fetchMoviesByPerson): $e");
     }
     return [];
   }
 
-  // ─── 8. Similar Tamil Movies ─────────────────────────────────────────────────
+  // ─── 8. Similar Movies ───────────────────────────────────────────────────────
   Future<List<Movie>> fetchSimilarMovies(int movieId) async {
     try {
-      final response = await http.get(
-        Uri.parse('$baseUrl/movie/$movieId/similar?api_key=$apiKey'),
-      );
+      final response = await http.get(Uri.parse(
+          '$baseUrl/movie/$movieId/similar?api_key=$apiKey'));
       if (response.statusCode == 200) {
         return (json.decode(response.body)['results'] as List)
             .map((m) => Movie.fromJson(m))
             .toList();
       }
     } catch (e) {
-      print("API Error (fetchSimilarMovies): $e");
+      debugPrint("API Error (fetchSimilarMovies): $e");
     }
     return [];
   }
 
-  // ─── 9. Global Reviews (for feed, TMDB-sourced) ──────────────────────────────
+  // ─── 9. Global Reviews ───────────────────────────────────────────────────────
   Future<List<dynamic>> fetchGlobalReviews() async {
     try {
-      final trendingRes = await http.get(
-        Uri.parse(
-            '$baseUrl/discover/movie?api_key=$apiKey&with_original_language=$tamilLang&sort_by=popularity.desc'),
-      );
+      final trendingRes = await http.get(Uri.parse(
+          '$baseUrl/discover/movie?api_key=$apiKey&with_original_language=$tamilLang&sort_by=popularity.desc'));
       if (trendingRes.statusCode == 200) {
         final movies =
             json.decode(trendingRes.body)['results'] as List<dynamic>;
         List<dynamic> allReviews = [];
         for (var i = 0; i < 5 && i < movies.length; i++) {
-          final revRes = await http.get(
-            Uri.parse(
-                '$baseUrl/movie/${movies[i]['id']}/reviews?api_key=$apiKey'),
-          );
+          final revRes = await http.get(Uri.parse(
+              '$baseUrl/movie/${movies[i]['id']}/reviews?api_key=$apiKey'));
           if (revRes.statusCode == 200) {
             var results = json.decode(revRes.body)['results'] as List;
             for (var r in results) {
@@ -183,7 +169,7 @@ class ApiService {
         return allReviews;
       }
     } catch (e) {
-      print("API Error (fetchGlobalReviews): $e");
+      debugPrint("API Error (fetchGlobalReviews): $e");
     }
     return [];
   }

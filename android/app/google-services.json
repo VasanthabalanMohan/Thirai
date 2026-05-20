@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "307574772909",
+    "project_id": "thirai-movies",
+    "storage_bucket": "thirai-movies.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:307574772909:android:7d454951ae9799e131e224",
+        "android_client_info": {
+          "package_name": "com.example.thirai_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpP4TAdA3mhFZU-yxZqd_BMGVano0EnKk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

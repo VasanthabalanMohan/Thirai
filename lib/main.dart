@@ -15,7 +15,9 @@ void main() async {
 }
 
 class ThiraiApp extends StatelessWidget {
-  const ThiraiApp({super.key});
+  const ThiraiApp({super.key, this.authStateChanges});
+
+  final Stream<User?>? authStateChanges;
 
   @override
   Widget build(BuildContext context) {
@@ -61,7 +63,7 @@ class ThiraiApp extends StatelessWidget {
         ),
       ),
       home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
+        stream: authStateChanges ?? FirebaseAuth.instance.authStateChanges(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Scaffold(

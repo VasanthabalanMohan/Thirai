@@ -1,9 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
-import '../models/community_model.dart';
 import 'community_chat_page.dart';
 
 class CommunityPage extends StatelessWidget {
@@ -16,7 +13,12 @@ class CommunityPage extends StatelessWidget {
     {'genre': 'Thriller', 'icon': '😱', 'color': 0xFF8E24AA, 'bg': 0xFF221B2D},
     {'genre': 'Romance', 'icon': '💕', 'color': 0xFFE91E63, 'bg': 0xFF2D1B24},
     {'genre': 'Horror', 'icon': '👻', 'color': 0xFF546E7A, 'bg': 0xFF1B2226},
-    {'genre': 'Family', 'icon': '👨‍👩‍👧‍👦', 'color': 0xFF43A047, 'bg': 0xFF1B2D1E},
+    {
+      'genre': 'Family',
+      'icon': '👨‍👩‍👧‍👦',
+      'color': 0xFF43A047,
+      'bg': 0xFF1B2D1E
+    },
     {'genre': 'Crime', 'icon': '🕵️', 'color': 0xFF757575, 'bg': 0xFF1E1E1E},
     {'genre': 'Mystery', 'icon': '🔍', 'color': 0xFF00ACC1, 'bg': 0xFF1B2A2D},
   ];
@@ -64,7 +66,6 @@ class _CommunityCard extends StatelessWidget {
     final color = Color(community['color']);
     final bg = Color(community['bg']);
     final genre = community['genre'] as String;
-    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
     return StreamBuilder<Map<String, dynamic>?>(
       stream: FirestoreService().communityInfoStream(genre),
@@ -78,7 +79,8 @@ class _CommunityCard extends StatelessWidget {
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => CommunityChatPage(genre: genre, community: community),
+              builder: (_) =>
+                  CommunityChatPage(genre: genre, community: community),
             ),
           ),
           child: Container(
@@ -86,12 +88,11 @@ class _CommunityCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: color.withOpacity(0.3)),
+              border: Border.all(color: color.withValues(alpha: 0.3)),
             ),
             child: Row(
               children: [
-                Text(community['icon'],
-                    style: const TextStyle(fontSize: 32)),
+                Text(community['icon'], style: const TextStyle(fontSize: 32)),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -125,7 +126,7 @@ class _CommunityCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.2),
+                        color: color.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(

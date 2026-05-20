@@ -19,7 +19,6 @@ class _CommunityChatPageState extends State<CommunityChatPage> {
   final _msgCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
   late User _user;
-  bool _joined = false;
   bool _sending = false;
 
   @override
@@ -38,7 +37,6 @@ class _CommunityChatPageState extends State<CommunityChatPage> {
 
   Future<void> _joinCommunity() async {
     await _firestore.joinCommunity(_user.uid, widget.genre);
-    setState(() => _joined = true);
   }
 
   Future<void> _sendMessage() async {
@@ -297,7 +295,7 @@ class _ChatBubble extends StatelessWidget {
                       horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     color: isMe
-                        ? accentColor.withOpacity(0.85)
+                        ? accentColor.withValues(alpha: 0.85)
                         : const Color(0xFF1F2932),
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(16),
@@ -318,7 +316,7 @@ class _ChatBubble extends StatelessWidget {
                       Text(
                         '${message.timestamp.hour.toString().padLeft(2, '0')}:${message.timestamp.minute.toString().padLeft(2, '0')}',
                         style: TextStyle(
-                          color: Colors.white.withOpacity(0.5),
+                          color: Colors.white.withValues(alpha: 0.5),
                           fontSize: 10,
                         ),
                       ),

@@ -6,7 +6,6 @@ import '../services/firebase_service.dart';
 import '../services/firestore_service.dart';
 import '../models/review_model.dart';
 import '../models/community_model.dart';
-import '../models/movie_model.dart';
 import 'auth_page.dart';
 import 'watchlist_page.dart';
 import 'diary_page.dart';
@@ -179,7 +178,14 @@ class _ProfilePageState extends State<ProfilePage>
                           ),
                         ],
                       ),
+                    if (!_isOwnProfile && _currentUid != null)
+                      _FollowButton(
+                        currentUid: _currentUid!,
+                        targetUid: _viewingUid,
+                        firebase: _firebase,
+                      ),
                     const SizedBox(height: 8),
+
                   ],
                 ),
               ),
@@ -222,6 +228,78 @@ class _ProfilePageState extends State<ProfilePage>
       height: 30, width: 1, color: const Color(0xFF2C3440),
       margin: const EdgeInsets.symmetric(horizontal: 12));
 }
+
+// ─── Follow Button Widget ──────────────────────────────────────────────────────
+class _FollowButton extends StatefulWidget {
+  final String currentUid;
+  final String targetUid;
+  final FirebaseService firebase;
+  const _FollowButton({
+    required this.currentUid,
+    required this.targetUid,
+    required this.firebase,
+  });
+
+  @override
+  State<_FollowButton> createState() => _FollowButtonState();
+}
+
+class _FollowButtonState extends State<_FollowButton> {
+  bool _isFollowing = false;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkFollowStatus();
+  }
+
+  Future<void> _checkFollowStatus() async {
+    final data = await widget.firebase.getUserData(widget.currentUid);
+    final following = List<String>.from(data?['following'] ?? []);
+    if (mounted) {
+      setState(() {
+        _isFollowing = following.contains(widget.targetUid);
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _toggleFollow() async {
+    setState(() => _loading = true);
+    if (_isFollowing) {
+      await widget.firebase.unfollowUser(widget.currentUid, widget.targetUid);
+    } else {
+      await widget.firebase.followUser(widget.currentUid, widget.targetUid);
+    }
+    setState(() {
+      _isFollowing = !_isFollowing;
+      _loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const SizedBox(
+        height: 36,
+        child: Center(child: CircularProgressIndicator(color: Color(0xFF00C030), strokeWidth: 2)),
+      );
+    }
+    return ElevatedButton.icon(
+      onPressed: _toggleFollow,
+      icon: Icon(_isFollowing ? Icons.person_remove : Icons.person_add, size: 16),
+      label: Text(_isFollowing ? 'Unfollow' : 'Follow'),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: _isFollowing ? const Color(0xFF2C3440) : const Color(0xFF00C030),
+        foregroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      ),
+    );
+  }
+}
+
 
 class _StatChip extends StatelessWidget {
   final String label;

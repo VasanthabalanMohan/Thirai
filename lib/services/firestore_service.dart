@@ -283,4 +283,21 @@ class FirestoreService {
         .snapshots()
         .map((s) => s.data());
   }
+
+  // ═══════════════════════════════════════════════════════════════
+  // USER SEARCH
+  // ═══════════════════════════════════════════════════════════════
+
+  Future<List<Map<String, dynamic>>> searchUsers(String query) async {
+    final q = query.toLowerCase().trim();
+    if (q.isEmpty) return [];
+    final snap = await _db
+        .collection('users')
+        .where('username', isGreaterThanOrEqualTo: q)
+        .where('username', isLessThan: '${q}z')
+        .limit(20)
+        .get();
+    return snap.docs.map((d) => d.data()).toList();
+  }
 }
+

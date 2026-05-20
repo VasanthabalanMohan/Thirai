@@ -4,9 +4,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../services/firestore_service.dart';
 import '../models/community_model.dart';
-import '../models/movie_model.dart';
-import '../services/firestore_service.dart';
-import 'movie_details_page.dart';
 
 class ListsPage extends StatefulWidget {
   const ListsPage({super.key});
@@ -65,6 +62,7 @@ class _ListsPageState extends State<ListsPage> {
             onPressed: () async {
               if (titleCtrl.text.trim().isEmpty) return;
               final user = FirebaseAuth.instance.currentUser!;
+              final nav = Navigator.of(ctx);
               await _firestore.createList(MovieList(
                 id: '',
                 title: titleCtrl.text.trim(),
@@ -74,7 +72,7 @@ class _ListsPageState extends State<ListsPage> {
                 createdAt: DateTime.now(),
               ));
               if (!mounted) return;
-              Navigator.pop(ctx);
+              nav.pop();
               setState(() {});
             },
             child: const Text('Create'),
@@ -118,8 +116,8 @@ class _ListsPageState extends State<ListsPage> {
                             style: GoogleFonts.outfit(
                                 color: Colors.grey, fontSize: 16)),
                         const SizedBox(height: 8),
-                        Text('Create your first Tamil movie list!',
-                            style: const TextStyle(color: Colors.grey, fontSize: 13)),
+                        const Text('Create your first Tamil movie list!',
+                            style: TextStyle(color: Colors.grey, fontSize: 13)),
                         const SizedBox(height: 24),
                         ElevatedButton.icon(
                           onPressed: _showCreateListDialog,

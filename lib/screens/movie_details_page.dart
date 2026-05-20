@@ -146,7 +146,7 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                 children: [
                   Switch(
                     value: spoiler,
-                    activeColor: const Color(0xFF00C030),
+                    activeThumbColor: const Color(0xFF00C030),
                     onChanged: (v) => setBS(() => spoiler = v),
                   ),
                   const Text('Contains spoilers',
@@ -159,6 +159,8 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                 child: ElevatedButton(
                   onPressed: () async {
                     if (_uid.isEmpty) return;
+                    final navigator = Navigator.of(ctx);
+                    final messenger = ScaffoldMessenger.of(context);
                     final user = FirebaseAuth.instance.currentUser!;
                     final review = ReviewModel(
                       id: '',
@@ -189,10 +191,10 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                       ),
                     );
 
-                    setState(() => _userRating = tempRating);
                     if (!mounted) return;
-                    Navigator.pop(ctx);
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    setState(() => _userRating = tempRating);
+                    navigator.pop();
+                    messenger.showSnackBar(
                       const SnackBar(
                         content: Text('Film logged!'),
                         backgroundColor: Color(0xFF00C030),
@@ -257,13 +259,13 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                         fit: BoxFit.cover,
                       ),
                       Container(
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                             colors: [
                               Colors.transparent,
-                              const Color(0xFF14181C),
+                              Color(0xFF14181C),
                             ],
                           ),
                         ),
@@ -283,7 +285,7 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                             child: Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
-                                color: Colors.black.withOpacity(0.6),
+                                color: Colors.black.withValues(alpha: 0.6),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(Icons.play_arrow,
@@ -316,8 +318,8 @@ class _MovieDetailsPageState extends State<MovieDetailsPage> {
                                         fontSize: 24,
                                         fontWeight: FontWeight.w800)),
                                 const SizedBox(height: 4),
-                                Text('DIRECTED BY',
-                                    style: const TextStyle(
+                                const Text('DIRECTED BY',
+                                    style: TextStyle(
                                         color: Colors.grey, fontSize: 11)),
                                 GestureDetector(
                                   onTap: () {
@@ -572,7 +574,7 @@ class _ActionBtn extends StatelessWidget {
               Border.all(color: active ? const Color(0xFF00C030) : const Color(0xFF2C3440)),
           borderRadius: BorderRadius.circular(8),
           color: active
-              ? const Color(0xFF00C030).withOpacity(0.1)
+              ? const Color(0xFF00C030).withValues(alpha: 0.1)
               : Colors.transparent,
         ),
         child: Row(
@@ -653,7 +655,7 @@ class _MovieReviewsSection extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.orangeAccent.withOpacity(0.2),
+                        color: Colors.orangeAccent.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: const Text('SPOILER',
